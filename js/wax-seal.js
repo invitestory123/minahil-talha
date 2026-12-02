@@ -182,9 +182,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (video) {
-    // Smoothly dissolve video wrap into the revealed First Page as flap reaches apex
+    // Smoothly dissolve video wrap into the revealed First Page as flap clears the top
     video.addEventListener('timeupdate', () => {
-      if (video.duration && video.currentTime >= video.duration - 0.35 && !video.dataset.fading) {
+      if (video.duration && video.currentTime >= video.duration - 0.45 && !video.dataset.fading) {
         video.dataset.fading = '1';
         finishIntro();
       }
