@@ -41,11 +41,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const videoWrap = document.getElementById('weiVideoWrap');
   const video = document.getElementById('weiVideo');
   const tapWrap = document.getElementById('weiTapWrap');
-  const skipIntroBtn = document.getElementById('skipIntroBtn');
-  const skipVideoBtn = document.getElementById('skipVideoBtn');
 
   let hasOpened = false;
   let isOpening = false;
+  let openStartedAt = 0;
 
   function startAudio() {
     if (!audio) return;
@@ -64,6 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e && e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
     if (e && e.type === 'keydown') e.preventDefault();
     isOpening = true;
+    openStartedAt = Date.now();
 
     // Immediately fade out the cue/tap label
     if (tapWrap) {
@@ -163,19 +163,9 @@ document.addEventListener('DOMContentLoaded', () => {
     overlay.addEventListener('keydown', startVideo);
   }
 
-  if (skipIntroBtn) {
-    skipIntroBtn.addEventListener('click', skipIntro);
-    skipIntroBtn.addEventListener('touchstart', skipIntro, { passive: true });
-  }
-
-  if (skipVideoBtn) {
-    skipVideoBtn.addEventListener('click', skipIntro);
-    skipVideoBtn.addEventListener('touchstart', skipIntro, { passive: true });
-  }
-
   if (videoWrap) {
     videoWrap.addEventListener('click', (e) => {
-      if (!e.target.closest('#skipVideoBtn')) {
+      if (Date.now() - openStartedAt > 600) {
         skipIntro(e);
       }
     });

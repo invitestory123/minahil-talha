@@ -23,6 +23,10 @@
    Ruby Velvet MT Monogram Crest Envelope Opening Animation
    ========================================================= */
 /* While intro envelope is unopened/opening, keep invitation hidden to prevent ghosting bleed */
+body.intro-locked {
+  background: #240206;
+}
+
 body.intro-locked #invitation {
   opacity: 0;
   visibility: hidden;
@@ -42,9 +46,8 @@ body.intro-opened #invitation {
 #weiOverlay {
   position: fixed;
   inset: 0;
-  width: 100vw;
-  height: 100vh;
-  height: 100svh;
+  width: 100%;
+  height: 100%;
   z-index: 99999;
   background: #240206;
   display: flex;
@@ -62,11 +65,12 @@ body.intro-opened #invitation {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: min(92vw, calc(96vh * 9 / 16), 560px);
   height: 100%;
-  max-height: 98vh;
+  max-width: none;
+  max-height: none;
   display: block;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center center;
   pointer-events: none;
 }
 
@@ -169,9 +173,8 @@ body.intro-opened #invitation {
 #weiVideoWrap {
   position: fixed;
   inset: 0;
-  width: 100vw;
-  height: 100vh;
-  height: 100svh;
+  width: 100%;
+  height: 100%;
   z-index: 100000;
   display: flex;
   align-items: center;
@@ -196,11 +199,19 @@ body.intro-opened #invitation {
 
 #weiVideo {
   width: 100%;
-  max-width: min(92vw, calc(96vh * 9 / 16), 560px);
   height: 100%;
-  max-height: 98vh;
+  max-width: none;
+  max-height: none;
   display: block;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center center;
+}
+
+@media (min-aspect-ratio: 3/4) {
+  #weiImg,
+  #weiVideo {
+    object-position: center 43%;
+  }
 }
 
 /* Clickable Top-Right SKIP Button Overlay */
