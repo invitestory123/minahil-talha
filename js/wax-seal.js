@@ -482,7 +482,7 @@ document.addEventListener('DOMContentLoaded', () => {
           launchPetalBurst();
         } else if (scratchNote) {
           const remaining = scratchCircles.length - revealedCircles;
-          scratchNote.textContent = `${remaining} more circle${remaining > 1 ? 's' : ''} left to reveal!`;
+          scratchNote.textContent = `${remaining} more card${remaining > 1 ? 's' : ''} left to reveal!`;
         }
       }
 
