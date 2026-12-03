@@ -34,7 +34,7 @@ window.WEDDING_DATA = {
     introVideo: "editable/assets/intro-envelope.mp4",
     envelopeCover: "editable/assets/intro-poster.jpg",
     seal: "editable/assets/tm-shield-seal.png",
-    photo: "editable/assets/modest-couple-hero.jpg",
+    photo: "editable/assets/hero-palace-couple.jpg",
     music: "editable/assets/bgm.mp3"
   }
 };

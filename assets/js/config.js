@@ -45,7 +45,7 @@ window.INVITATION_CONFIG = {
     "introVideo": "editable/assets/intro-envelope.mp4",
     "introPoster": "editable/assets/intro-poster.jpg",
     "music": "editable/assets/bgm.mp3",
-    "coupleHero": "editable/assets/modest-couple-hero.jpg",
+    "coupleHero": "editable/assets/hero-palace-couple.jpg",
     "seal": "editable/assets/tm-shield-seal.png"
   },
   "program": [

@@ -336,11 +336,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     animateParticles();
 
-    // Subtle 3D Tilt / Parallax Motion
-    const heroBg = heroSection.querySelector('.hero-art-background');
+    // Subtle 3D Tilt / Parallax Motion on outer wrapper so palace & couple animations keep running
+    const heroArtWrapper = heroSection.querySelector('.hero-art-wrapper');
     const heroContent = heroSection.querySelector('.hero-sky-content');
 
-    if (heroBg && heroContent) {
+    if (heroArtWrapper && heroContent) {
       let targetX = 0, targetY = 0;
       let currentX = 0, currentY = 0;
 
@@ -364,12 +364,197 @@ document.addEventListener('DOMContentLoaded', () => {
       function updateParallax() {
         currentX += (targetX - currentX) * 0.06;
         currentY += (targetY - currentY) * 0.06;
-        heroBg.style.transform = `scale(1.04) translate(${currentX * -0.6}px, ${currentY * -0.6}px)`;
-        heroContent.style.transform = `translate(${currentX * 0.5}px, ${currentY * 0.5}px)`;
+        heroArtWrapper.style.transform = `translate(${currentX * -0.45}px, ${currentY * -0.45}px)`;
+        heroContent.style.transform = `translate(${currentX * 0.45}px, ${currentY * 0.45}px)`;
         requestAnimationFrame(updateParallax);
       }
       updateParallax();
     }
+  }
+
+  // 3-Split Circular Gold Foil Scratch-to-Reveal Controller (Date / Month / Year)
+  const scratchCircles = document.querySelectorAll('.scratch-circle-canvas');
+  const scratchNote = document.getElementById('scratchNote');
+  let revealedCircles = 0;
+
+  if (scratchCircles.length > 0) {
+    scratchCircles.forEach((circleCanvas) => {
+      const inner = circleCanvas.closest('.scratch-circle-inner');
+      const ctx = circleCanvas.getContext('2d');
+      const label = circleCanvas.dataset.label || 'SCRATCH';
+      let isDrawing = false;
+      let isRevealed = false;
+      let lastPt = null;
+
+      function paintFoil() {
+        if (!inner || isRevealed) return;
+        const rect = inner.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        circleCanvas.width = rect.width * dpr;
+        circleCanvas.height = rect.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const w = rect.width;
+        const h = rect.height;
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, '#c89b3c');
+        grad.addColorStop(0.28, '#f7df94');
+        grad.addColorStop(0.52, '#fff1b8');
+        grad.addColorStop(0.75, '#d4af37');
+        grad.addColorStop(1, '#b58925');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Brushed metallic dust flecks
+        for (let i = 0; i < 45; i++) {
+          ctx.beginPath();
+          ctx.arc(Math.random() * w, Math.random() * h, Math.random() * 1.6 + 0.4, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 250, 220, ${Math.random() * 0.45 + 0.15})`;
+          ctx.fill();
+        }
+
+        // Subtle label
+        ctx.fillStyle = 'rgba(56, 7, 16, 0.72)';
+        ctx.font = `700 ${Math.max(9, Math.round(w * 0.1))}px "DM Sans", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, w / 2, h / 2 - 4);
+
+        ctx.fillStyle = 'rgba(56, 7, 16, 0.52)';
+        ctx.font = `600 ${Math.max(8, Math.round(w * 0.085))}px "DM Sans", sans-serif`;
+        ctx.fillText('✦', w / 2, h / 2 + Math.max(10, w * 0.14));
+      }
+
+      function getPt(e) {
+        const rect = circleCanvas.getBoundingClientRect();
+        const src = e.touches && e.touches[0] ? e.touches[0] : e;
+        return { x: src.clientX - rect.left, y: src.clientY - rect.top };
+      }
+
+      function scratchAt(pt) {
+        if (isRevealed) return;
+        const w = circleCanvas.getBoundingClientRect().width || 100;
+        const r = Math.max(14, w * 0.16);
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = r * 2;
+        if (lastPt) {
+          ctx.beginPath();
+          ctx.moveTo(lastPt.x, lastPt.y);
+          ctx.lineTo(pt.x, pt.y);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        lastPt = pt;
+      }
+
+      function checkReveal() {
+        if (isRevealed || !circleCanvas.width || !circleCanvas.height) return;
+        const data = ctx.getImageData(0, 0, circleCanvas.width, circleCanvas.height).data;
+        let cleared = 0;
+        let total = 0;
+        for (let i = 3; i < data.length; i += 24) {
+          total++;
+          if (data[i] === 0) cleared++;
+        }
+        if (total && cleared / total > 0.36) {
+          triggerCircleReveal();
+        }
+      }
+
+      function triggerCircleReveal() {
+        if (isRevealed) return;
+        isRevealed = true;
+        circleCanvas.style.opacity = '0';
+        circleCanvas.style.transform = 'scale(1.08)';
+        circleCanvas.style.pointerEvents = 'none';
+        if (inner) inner.classList.add('is-revealed');
+        revealedCircles++;
+        if (revealedCircles >= scratchCircles.length && scratchNote) {
+          scratchNote.textContent = '11 • January • 2027 — Save the date! ✦';
+          document.dispatchEvent(new CustomEvent('invitation:date-revealed'));
+          launchPetalBurst();
+        } else if (scratchNote) {
+          const remaining = scratchCircles.length - revealedCircles;
+          scratchNote.textContent = `${remaining} more circle${remaining > 1 ? 's' : ''} left to reveal!`;
+        }
+      }
+
+      circleCanvas.addEventListener('mousedown', (e) => { isDrawing = true; scratchAt(getPt(e)); });
+      circleCanvas.addEventListener('mousemove', (e) => { if (isDrawing) scratchAt(getPt(e)); });
+      window.addEventListener('mouseup', () => { if (isDrawing) { isDrawing = false; lastPt = null; checkReveal(); } });
+
+      circleCanvas.addEventListener('touchstart', (e) => { e.preventDefault(); isDrawing = true; scratchAt(getPt(e)); }, { passive: false });
+      circleCanvas.addEventListener('touchmove', (e) => { e.preventDefault(); if (isDrawing) scratchAt(getPt(e)); }, { passive: false });
+      circleCanvas.addEventListener('touchend', () => { isDrawing = false; lastPt = null; checkReveal(); });
+      circleCanvas.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerCircleReveal();
+        }
+      });
+
+      paintFoil();
+      if (window.ResizeObserver && inner) {
+        new ResizeObserver(() => {
+          if (!isRevealed) paintFoil();
+        }).observe(inner);
+      }
+    });
+  }
+
+  // Lightweight celebratory petal burst when all 3 scratch circles reveal
+  function launchPetalBurst() {
+    const shower = document.createElement('div');
+    shower.className = 'petal-shower';
+    document.body.appendChild(shower);
+    const colors = [
+      'linear-gradient(135deg, #C9414F, #8C1620)',
+      'linear-gradient(135deg, #E3C08A, #C9A35F)',
+      'linear-gradient(135deg, #6F0B17, #3A070C)',
+      'linear-gradient(135deg, #D9B36A, #C9A35F)'
+    ];
+    const items = [];
+    for (let i = 0; i < 36; i++) {
+      const el = document.createElement('i');
+      const size = 8 + Math.random() * 10;
+      el.style.width = size + 'px';
+      el.style.height = size * 0.65 + 'px';
+      el.style.borderRadius = '80% 0 80% 0';
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      shower.appendChild(el);
+      items.push({
+        el,
+        x: Math.random() * window.innerWidth,
+        y: -(Math.random() * 180 + 20),
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: 1.4 + Math.random() * 2.2,
+        rot: Math.random() * 360,
+        rotV: (Math.random() - 0.5) * 4,
+        opacity: 0.9
+      });
+    }
+    let frame = 0;
+    function tick() {
+      frame++;
+      items.forEach((p) => {
+        p.x += p.vx + Math.sin(frame * 0.04) * 0.4;
+        p.y += p.vy;
+        p.rot += p.rotV;
+        if (frame > 130) p.opacity = Math.max(0, p.opacity - 0.025);
+        p.el.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.rot}deg)`;
+        p.el.style.opacity = p.opacity;
+      });
+      if (frame < 180) requestAnimationFrame(tick);
+      else shower.remove();
+    }
+    requestAnimationFrame(tick);
   }
 
   // Copy Address Toast
@@ -390,59 +575,4 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
   }
-
-  // Enforce Closing Names to "Minahil & Talha" (Never Dr. & Muhammad)
-  const enforceClosingNames = () => {
-    const el = document.getElementById('closingNames');
-    if (el) {
-      el.innerHTML = 'Minahil <span>&amp;</span> Talha';
-    }
-  };
-  enforceClosingNames();
-  setTimeout(enforceClosingNames, 100);
-  setTimeout(enforceClosingNames, 500);
-  setTimeout(enforceClosingNames, 1500);
-
-  const closingEl = document.getElementById('closingNames');
-  if (closingEl) {
-    const observer = new MutationObserver(() => {
-      if (closingEl.textContent.includes('Dr.') || closingEl.textContent.includes('Muhammad')) {
-        closingEl.innerHTML = 'Minahil <span>&amp;</span> Talha';
-      }
-    });
-    observer.observe(closingEl, { childList: true, characterData: true, subtree: true });
-  }
-
-  // Calendar .ics download generator for Barat
-  const calBtns = document.querySelectorAll('#saveDateBtn, #addAllCal, [data-cal-icon]');
-  calBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const icsData = [
-        "BEGIN:VCALENDAR",
-        "VERSION:2.0",
-        "PRODID:-//InviteStory//Minahil & Talha Barat//EN",
-        "BEGIN:VEVENT",
-        "UID:barat-minahil-talha-2027@invitestory.in",
-        "DTSTAMP:20261119T000000Z",
-        "DTSTART:20270111T133000Z",
-        "DTEND:20270111T180000Z",
-        "SUMMARY:Barat Ceremony — Dr. Minahil & Muhammad Talha",
-        "DESCRIPTION:Barat Ceremony celebration of Dr. Minahil Mahmmood and Muhammad Talha Sajid at Marquesina by TOPAZ, Lahore.",
-        "LOCATION:Marquesina by TOPAZ, Garrison Marriage Halls Complex, Lieutenant Saadat Farooq Shaheed Road, Cantonment Lahore, Pakistan",
-        "STATUS:CONFIRMED",
-        "END:VEVENT",
-        "END:VCALENDAR"
-      ].join("\r\n");
-
-      const blob = new Blob([icsData], { type: 'text/calendar;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = "Barat-Minahil-Talha.ics";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    });
-  });
 });
