@@ -1080,19 +1080,20 @@ body.intro-opened .music-toggle-btn {
   }
 }
 
-/* Bottom Floral Divider Subtle Floating Sway */
+/* Center Floral Divider Roses Exact on Section Breakpoints */
 .floral-divider img {
+  transform: translate(-50%, -56%);
+  transform-origin: center center;
   animation: floralSway 5.5s ease-in-out infinite alternate;
-  transform-origin: center top;
 }
 
 @keyframes floralSway {
   0% {
-    transform: translate(-50%, 0) scale(1);
+    transform: translate(-50%, -56%) scale(1);
   }
 
   100% {
-    transform: translate(-50%, -4px) scale(1.015);
+    transform: translate(-50%, calc(-56% - 3px)) scale(1.015);
   }
 }
 
@@ -1450,8 +1451,8 @@ body.intro-opened .music-toggle-btn {
   }
 
   .section-pad {
-    padding-top: 112px !important;
-    padding-bottom: 88px !important;
+    padding-top: 90px !important;
+    padding-bottom: 90px !important;
   }
 
   .scratch-section .section-heading h2,
